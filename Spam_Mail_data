@@ -1,0 +1,60 @@
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+# ✅ Improved dataset
+data = {
+    'text': [
+        'Win money now', 'Free offer!!!', 'Claim your prize', 'Congratulations you won lottery',
+        'Get cash reward', 'Urgent! call now', 'Limited time offer', 'Click this link to win',
+        'Hello friend', 'How are you?', 'Let’s meet tomorrow', 'Are you available',
+        'Call me later', 'Good morning', 'See you soon', 'Let’s have lunch'
+    ],
+    'label': [
+        'spam', 'spam', 'spam', 'spam',
+        'spam', 'spam', 'spam', 'spam',
+        'ham', 'ham', 'ham', 'ham',
+        'ham', 'ham', 'ham', 'ham'
+    ]
+}
+
+# ✅ Create DataFrame
+df = pd.DataFrame(data)
+
+# ✅ Convert labels (ham=0, spam=1)
+df['label'] = df['label'].map({'ham': 0, 'spam': 1})
+
+# ✅ Features & Labels
+X = df['text']
+y = df['label']
+
+# ✅ TF-IDF Vectorization
+vectorizer = TfidfVectorizer()
+X_vec = vectorizer.fit_transform(X)
+
+# ✅ Model Training
+model = MultinomialNB()
+model.fit(X_vec, y)
+
+print("✅ Model trained successfully!")
+
+# 🔥 USER INPUT LOOP
+while True:
+    user_msg = input("\nEnter a message (or type 'exit' to quit): ")
+
+    if user_msg.lower() == 'exit':
+        print("👋 Program Ended")
+        break
+
+    # Convert input to vector
+    user_vec = vectorizer.transform([user_msg])
+
+    # Prediction
+    result = model.predict(user_vec)[0]
+    proba = model.predict_proba(user_vec)
+
+    # Output
+    if result == 1:
+        print(f"⚠️ This message is SPAM (Confidence: {proba[0][1]:.2f})")
+    else:
+        print(f"✅ This message is HAM (Not Spam) (Confidence: {proba[0][0]:.2f})")
